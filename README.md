@@ -42,6 +42,45 @@ Carlignal uses its own application ID (`com.carlignal.app`), meaning it installs
 
 ---
 
+## "Wait—Was This Vibe-Coded? Did You Compromise Signal?"
+
+A fair question, and frankly the *correct* question to ask whenever someone hands you a modified cryptography app and says *"trust me, I fixed the group chats."*
+
+Let us be entirely upfront: **yes, Carlignal was built with AI assistance**, and **no, you should never blindly trust an AI—or a human, for that matter—with your encrypted messages.** Trust in security software is not a feeling; it is a `git diff`.
+
+Here is what Carlignal actually touches, and—more importantly—what it leaves strictly alone:
+
+- **What was NOT touched:** Zero lines were changed in `libsignal`, encryption, key exchange, identity verification, safety numbers, SQLCipher database encryption, Signal server URLs, certificates, or network transport. No new third-party libraries, trackers, or network calls were added.
+- **What WAS touched:** Purely client-side UI screens, local-only notification filtering rules (stored in local Android `SharedPreferences`), read-only queries against your existing local message database, and standard `MessageSender.send()` calls using Signal's own unmodified sending pipeline.
+- **Why it's easy to verify:** The entire Carlignal patchset over upstream Signal-Android `8.38.2` (`a9e65a59fb`) is **22 files**—most of them self-contained new Kotlin files under `org.thoughtcrime.securesms.carlignal`. You can audit every single changed line yourself in five minutes:
+
+```bash
+# Inspect every changed file against upstream Signal 8.38.2
+git diff a9e65a59fb..HEAD --stat
+
+# Read the entire patch line by line
+git diff a9e65a59fb..HEAD
+```
+
+### Exact Map of All Changes
+
+**New Carlignal files (client-side UI, local rules & tests):**
+- [`app/src/main/java/org/thoughtcrime/securesms/carlignal/notifications/CarlignalGroupNotificationRules.kt`](app/src/main/java/org/thoughtcrime/securesms/carlignal/notifications/CarlignalGroupNotificationRules.kt) — Local JSON rules store & pure logic for keywords, quiet hours, burst cooldown, and VIP/muted members.
+- [`app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalThreadsBottomSheet.kt`](app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalThreadsBottomSheet.kt) — Active Threads browser (read-only local query over existing quotes).
+- [`app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalCatchUpBottomSheet.kt`](app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalCatchUpBottomSheet.kt) — Group Catch-Up digest (read-only local query for mentions, replies, open polls, pins, links).
+- [`app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalCreateEventBottomSheet.kt`](app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalCreateEventBottomSheet.kt) & [`CarlignalEventFormatter.kt`](app/src/main/java/org/thoughtcrime/securesms/carlignal/groups/CarlignalEventFormatter.kt) — Formats plain-text event announcements and sends via standard `MessageSender.send()`.
+- [`app/src/main/res/values/carlignal_strings.xml`](app/src/main/res/values/carlignal_strings.xml) — UI strings for Carlignal features.
+- [`app/src/test/java/org/thoughtcrime/securesms/carlignal/CarlignalFeaturesTest.kt`](app/src/test/java/org/thoughtcrime/securesms/carlignal/CarlignalFeaturesTest.kt) — Unit tests covering keyword matching, quiet hours, cooldowns, VIP/muted senders, and event formatting.
+
+**Modified upstream Signal files (wiring & rebranding only):**
+- **Inline thread replies:** [`MessageQuotesBottomSheet.kt`](app/src/main/java/org/thoughtcrime/securesms/conversation/quotes/MessageQuotesBottomSheet.kt), [`MessageQuotesViewModel.kt`](app/src/main/java/org/thoughtcrime/securesms/conversation/quotes/MessageQuotesViewModel.kt), [`message_quotes_bottom_sheet.xml`](app/src/main/res/layout/message_quotes_bottom_sheet.xml)
+- **Group toolbar menu hooks:** [`conversation_active_group_options.xml`](app/src/main/res/menu/conversation_active_group_options.xml), [`ConversationOptionsMenu.kt`](app/src/main/java/org/thoughtcrime/securesms/conversation/ConversationOptionsMenu.kt), [`ConversationFragment.kt`](app/src/main/java/org/thoughtcrime/securesms/conversation/v2/ConversationFragment.kt)
+- **Smart notification filtering & settings UI:** [`NotificationStateProvider.kt`](app/src/main/java/org/thoughtcrime/securesms/notifications/v2/NotificationStateProvider.kt), [`SoundsAndNotificationsEvent.kt`](app/src/main/java/org/thoughtcrime/securesms/components/settings/conversation/sounds/SoundsAndNotificationsEvent.kt), [`SoundsAndNotificationsSettingsState.kt`](app/src/main/java/org/thoughtcrime/securesms/components/settings/conversation/sounds/SoundsAndNotificationsSettingsState.kt), [`SoundsAndNotificationsSettingsViewModel.kt`](app/src/main/java/org/thoughtcrime/securesms/components/settings/conversation/sounds/SoundsAndNotificationsSettingsViewModel.kt), [`SoundsAndNotificationsSettingsScreen.kt`](app/src/main/java/org/thoughtcrime/securesms/components/settings/conversation/sounds/SoundsAndNotificationsSettingsScreen.kt)
+- **Unlock Starred Messages & Better Search by default:** [`LabsValues.kt`](lib/storage/src/main/java/org/signal/storage/keyvalue/LabsValues.kt)
+- **Rebranding & side-by-side package ID:** [`app/build.gradle.kts`](app/build.gradle.kts), [`app/src/main/res/values/strings.xml`](app/src/main/res/values/strings.xml), [`README.md`](README.md)
+
+---
+
 ## Building Carlignal From Source
 
 Should you wish to assemble your own copy rather than taking a stranger's word for it (a sensible policy in both cryptography and street-corner sausage purchases):
