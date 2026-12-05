@@ -40,4 +40,13 @@ sealed interface SoundsAndNotificationsEvent {
    * User toggled "Unread reminders"
    */
   data class SetUnreadReminder(val setting: NotificationSetting) : SoundsAndNotificationsEvent
+
+  /**
+   * Carlignal smart group notification rule updates.
+   */
+  data class UpdateKeywords(val keywords: List<String>) : SoundsAndNotificationsEvent
+  data class UpdateQuietHours(val enabled: Boolean, val startHour: Int, val endHour: Int) : SoundsAndNotificationsEvent
+  data class UpdateCooldownMinutes(val minutes: Int) : SoundsAndNotificationsEvent
+  data class UpdateVipSenders(val senderIds: Set<String>) : SoundsAndNotificationsEvent
+  data class UpdateMutedSenders(val senderIds: Set<String>) : SoundsAndNotificationsEvent
 }

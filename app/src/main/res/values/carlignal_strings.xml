@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 Carlignal Contributors
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<resources>
+    <!-- Group menu items -->
+    <string name="carlignal_menu_threads">Threads</string>
+    <string name="carlignal_menu_catch_up">Group catch-up</string>
+    <string name="carlignal_menu_create_event">Create event</string>
+
+    <!-- Inline thread reply composer -->
+    <string name="carlignal_thread_reply_hint">Reply to thread…</string>
+    <string name="carlignal_thread_send_description">Send reply to thread</string>
+    <string name="carlignal_thread_reply_count_one">%1$d reply</string>
+    <string name="carlignal_thread_reply_count_other">%1$d replies</string>
+
+    <!-- Active threads sheet -->
+    <string name="carlignal_threads_title">Active threads</string>
+    <string name="carlignal_threads_empty">No reply threads in this group yet. Reply to any message to start one.</string>
+    <string name="carlignal_threads_last_reply">Last reply %1$s</string>
+
+    <!-- Group catch-up sheet -->
+    <string name="carlignal_catch_up_title">Group catch-up</string>
+    <string name="carlignal_catch_up_subtitle">Recent highlights from this group</string>
+    <string name="carlignal_catch_up_empty">You’re all caught up! No recent mentions, replies, open polls, or links found.</string>
+    <string name="carlignal_catch_up_section_mentions">Mentions &amp; replies to you</string>
+    <string name="carlignal_catch_up_section_polls">Active polls</string>
+    <string name="carlignal_catch_up_section_pins">Pinned messages</string>
+    <string name="carlignal_catch_up_section_links">Recent links</string>
+
+    <!-- Create event sheet -->
+    <string name="carlignal_event_title_header">Create group event</string>
+    <string name="carlignal_event_name_label">Event title</string>
+    <string name="carlignal_event_name_placeholder">Friday game night</string>
+    <string name="carlignal_event_when_label">Date &amp; time</string>
+    <string name="carlignal_event_when_placeholder">Fri 8:00 PM</string>
+    <string name="carlignal_event_where_label">Location (optional)</string>
+    <string name="carlignal_event_where_placeholder">Discord / Carl’s place</string>
+    <string name="carlignal_event_notes_label">Notes (optional)</string>
+    <string name="carlignal_event_notes_placeholder">Bring snacks!</string>
+    <string name="carlignal_event_send_button">Post event to group</string>
+    <string name="carlignal_event_compat_note">Posts as a formatted message with emoji RSVP hints so stock Signal users can read and react seamlessly.</string>
+
+    <!-- Smart group notification rules -->
+    <string name="carlignal_smart_rules_header">Carlignal smart rules</string>
+    <string name="carlignal_keywords_title">Keyword alerts</string>
+    <string name="carlignal_keywords_empty">None (break through mute on keywords)</string>
+    <string name="carlignal_keywords_dialog_title">Keyword alerts</string>
+    <string name="carlignal_keywords_dialog_hint">Comma-separated words (e.g. urgent, dinner, @all)</string>
+    <string name="carlignal_quiet_hours_title">Group quiet hours</string>
+    <string name="carlignal_quiet_hours_off">Off</string>
+    <string name="carlignal_quiet_hours_range">%1$s – %2$s</string>
+    <string name="carlignal_quiet_hours_dialog_title">Group quiet hours</string>
+    <string name="carlignal_quiet_hours_enable">Enable quiet hours for this group</string>
+    <string name="carlignal_quiet_hours_start">Start hour (0–23)</string>
+    <string name="carlignal_quiet_hours_end">End hour (0–23)</string>
+    <string name="carlignal_cooldown_title">Burst cooldown</string>
+    <string name="carlignal_cooldown_off">Off (notify every message)</string>
+    <string name="carlignal_cooldown_minutes">At most once every %1$d min</string>
+    <string name="carlignal_cooldown_dialog_title">Notification burst cooldown</string>
+    <string name="carlignal_vip_senders_title">VIP members (always notify)</string>
+    <string name="carlignal_muted_senders_title">Muted members (silence in this group)</string>
+    <string name="carlignal_members_none">None</string>
+    <string name="carlignal_members_count">%1$d selected</string>
+    <string name="carlignal_save">Save</string>
+    <string name="carlignal_cancel">Cancel</string>
+</resources>

@@ -5,4 +5,16 @@
           android:title="@string/conversation__menu_group_settings"
           app:showAsAction="collapseActionView" />
 
+    <item android:id="@+id/menu_carlignal_threads"
+          android:title="@string/carlignal_menu_threads"
+          app:showAsAction="collapseActionView" />
+
+    <item android:id="@+id/menu_carlignal_catch_up"
+          android:title="@string/carlignal_menu_catch_up"
+          app:showAsAction="collapseActionView" />
+
+    <item android:id="@+id/menu_carlignal_create_event"
+          android:title="@string/carlignal_menu_create_event"
+          app:showAsAction="collapseActionView" />
+
 </menu>

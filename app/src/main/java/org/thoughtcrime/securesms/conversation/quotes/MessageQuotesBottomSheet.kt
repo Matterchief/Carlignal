@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.TextView
 import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
@@ -89,11 +92,38 @@ class MessageQuotesBottomSheet : FixedRoundedCornerBottomSheetDialogFragment() {
       }
     }
 
+    val countHeader: TextView = view.findViewById(R.id.carlignal_thread_count_header)
+    val replyInput: EditText = view.findViewById(R.id.carlignal_thread_reply_input)
+    val replySend: ImageButton = view.findViewById(R.id.carlignal_thread_reply_send)
+
+    replySend.setOnClickListener {
+      val text = replyInput.text?.toString()?.trim().orEmpty()
+      if (text.isNotEmpty()) {
+        replySend.isEnabled = false
+        disposables += viewModel.sendThreadReply(text).subscribe(
+          {
+            replyInput.setText("")
+            replySend.isEnabled = true
+          },
+          {
+            replySend.isEnabled = true
+          }
+        )
+      }
+    }
+
     val recyclerViewColorizer = RecyclerViewColorizer(list)
 
     disposables += viewModel.getMessages().subscribe { messages ->
       if (messages.isEmpty()) {
         dismiss()
+      }
+
+      val replyCount = (messages.size - 1).coerceAtLeast(0)
+      countHeader.text = if (replyCount == 1) {
+        getString(R.string.carlignal_thread_reply_count_one, replyCount)
+      } else {
+        getString(R.string.carlignal_thread_reply_count_other, replyCount)
       }
 
       messageAdapter.submitList(messages) {

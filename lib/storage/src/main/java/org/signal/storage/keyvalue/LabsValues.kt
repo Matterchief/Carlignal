@@ -22,9 +22,9 @@ class LabsValues(store: KeyValueStore, private val isInternalUser: () -> Boolean
 
   var incognito by booleanValue(INCOGNITO, true).falseForExternalUsers()
 
-  var betterSearch by booleanValue(BETTER_SEARCH, true).falseForExternalUsers()
+  var betterSearch by booleanValue(BETTER_SEARCH, true)
 
-  var starredMessages by booleanValue(STARRED_MESSAGES, true).falseForExternalUsers()
+  var starredMessages by booleanValue(STARRED_MESSAGES, true)
 
   var improvedMessageDeletion by booleanValue(IMPROVED_MESSAGE_DELETION, true).falseForExternalUsers()
 

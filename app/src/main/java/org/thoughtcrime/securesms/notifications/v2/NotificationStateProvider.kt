@@ -3,6 +3,7 @@ package org.thoughtcrime.securesms.notifications.v2
 import androidx.annotation.WorkerThread
 import org.signal.core.util.CursorUtil
 import org.signal.core.util.logging.Log
+import org.thoughtcrime.securesms.carlignal.notifications.CarlignalGroupNotificationRules
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
 import org.thoughtcrime.securesms.database.RecipientTable
@@ -177,10 +178,24 @@ object NotificationStateProvider {
 
     fun includeMessage(notificationProfile: NotificationProfile?): MessageInclusion {
       return if (isUnreadIncoming || isUnreadNoteToSelf || stickyThread || isNotifiableGroupStoryMessage || isIncomingMissedCall) {
-        if (threadRecipient.isMuted && !breaksThroughMute()) {
+        val carlignalRule = if (threadRecipient.isGroup) {
+          CarlignalGroupNotificationRules.getRule(threadRecipient.id)
+        } else {
+          null
+        }
+        val senderId = messageRecord.fromRecipient.id
+        val isVipOrKeyword = carlignalRule != null && (carlignalRule.isVipSender(senderId) || carlignalRule.matchesKeyword(messageRecord.body))
+
+        if (carlignalRule != null && carlignalRule.isMutedSender(senderId) && !isVipOrKeyword && !messageRecord.hasSelfMention()) {
           MessageInclusion.MUTE_FILTERED
-        } else if (notificationProfile != null && !notificationProfile.isRecipientAllowed(threadRecipient.id) && !(notificationProfile.allowAllMentions && messageRecord.hasGroupQuoteOrSelfMention())) {
+        } else if (threadRecipient.isMuted && !breaksThroughMute(carlignalRule)) {
+          MessageInclusion.MUTE_FILTERED
+        } else if (carlignalRule != null && carlignalRule.isInQuietHours(CarlignalGroupNotificationRules.currentHourOfDay()) && !breaksThroughMute(carlignalRule)) {
+          MessageInclusion.MUTE_FILTERED
+        } else if (notificationProfile != null && !notificationProfile.isRecipientAllowed(threadRecipient.id) && !(notificationProfile.allowAllMentions && messageRecord.hasGroupQuoteOrSelfMention()) && !isVipOrKeyword) {
           MessageInclusion.PROFILE_FILTERED
+        } else if (carlignalRule != null && !breaksThroughMute(carlignalRule) && CarlignalGroupNotificationRules.shouldSuppressForCooldown(threadRecipient.id, carlignalRule)) {
+          MessageInclusion.MUTE_FILTERED
         } else {
           MessageInclusion.INCLUDE
         }
@@ -189,7 +204,12 @@ object NotificationStateProvider {
       }
     }
 
-    private fun breaksThroughMute(): Boolean {
+    private fun breaksThroughMute(carlignalRule: CarlignalGroupNotificationRules.GroupNotificationRule? = null): Boolean {
+      if (carlignalRule != null) {
+        if (carlignalRule.isVipSender(messageRecord.fromRecipient.id) || carlignalRule.matchesKeyword(messageRecord.body)) {
+          return true
+        }
+      }
       return when {
         isIncomingMissedCall -> threadRecipient.callNotificationSetting == RecipientTable.NotificationSetting.ALWAYS_NOTIFY
         messageRecord.hasSelfMention() -> threadRecipient.mentionSetting == RecipientTable.NotificationSetting.ALWAYS_NOTIFY

@@ -263,6 +263,9 @@ import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardBottomSheet
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs
+import org.thoughtcrime.securesms.carlignal.groups.CarlignalCatchUpBottomSheet
+import org.thoughtcrime.securesms.carlignal.groups.CarlignalCreateEventBottomSheet
+import org.thoughtcrime.securesms.carlignal.groups.CarlignalThreadsBottomSheet
 import org.thoughtcrime.securesms.conversation.quotes.MessageQuotesBottomSheet
 import org.thoughtcrime.securesms.conversation.ui.edit.EditMessageHistoryDialog
 import org.thoughtcrime.securesms.conversation.ui.error.EnableCallNotificationSettingsDialog
@@ -5118,6 +5121,25 @@ class ConversationFragment :
       viewModel.recipientSnapshot?.let { recipient ->
         container.hideKeyboard(composeText)
         mainNavigationEventSink.onEvent(MainNavigationEvents.GoToDetail(MainDetailRoute.Chats.ConversationSettings(recipient.id)))
+      }
+    }
+
+    override fun handleCarlignalThreads() {
+      viewModel.recipientSnapshot?.let { recipient ->
+        container.hideKeyboard(composeText)
+        CarlignalThreadsBottomSheet.show(childFragmentManager, viewModel.threadId, recipient.id)
+      }
+    }
+
+    override fun handleCarlignalCatchUp() {
+      container.hideKeyboard(composeText)
+      CarlignalCatchUpBottomSheet.show(childFragmentManager, viewModel.threadId)
+    }
+
+    override fun handleCarlignalCreateEvent() {
+      viewModel.recipientSnapshot?.let { recipient ->
+        container.hideKeyboard(composeText)
+        CarlignalCreateEventBottomSheet.show(childFragmentManager, viewModel.threadId, recipient.id)
       }
     }
 
